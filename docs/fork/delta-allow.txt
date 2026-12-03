@@ -1,24 +1,30 @@
-# Exceptions are specific to the current sync baseline, not prior V2 ports.
+# Exceptions are specific to the current sync baseline (upstream efbd62a7a7, 2026-12-03), not prior syncs.
 # Regenerating the upstream lockfile replaces dependency-resolution line counts.
 pnpm-lock.yaml # upstream lockfile regenerated with fork workspace requirements
-docs/fork/delta-allow.txt # retired V2 catch-up exemptions; current-baseline feature losses are checked again
-apps/mobile/src/features/updates/app-updates.ts # upstream uses a static AppState import, avoiding the dynamic import crash without the fork workaround
-apps/web/src/components/ChatView.tsx # send guard, dispatch expiry and reconnect banner moved into extracted chat hooks; reload shortcut retained
-apps/web/src/components/chat/ChatComposer.tsx # provider model selection and footer controls moved into extracted components and hooks
-apps/web/src/components/settings/SettingsPanels.tsx # model cost setting moved with AppearanceSettingsPanel
-packages/contracts/src/orchestratorMcp.ts # pricing and recent-use fields retained with upstream's compact model schema
-apps/mobile/src/features/threads/ThreadDetailScreen.tsx # sync-stall retry and connection guidance retained; comment and constant placement changed
-apps/server/src/orchestration-v2/ServerDrainState.ts # drain behavior retained; enable converted to Effect.fn
-apps/server/src/orchestration-v2/http.ts # drain route retained; upstream consolidated imports
-apps/web/src/components/chat/ModelPickerContent.tsx # commit validation and wider picker retained with upstream's nullable return and sizing
-packages/provider-opencode/src/server/OpenCodeServerLedger.ts # tracked count retained with upstream test-layer formatting
-apps/mobile/src/features/connection/ConnectionEnvironmentRow.tsx # reconnect progress retained with upstream plain handler and consolidated accessibility props
-apps/server/vite.config.ts # fork version define retained; SEA packaging uses upstream modes and shorter comments
-apps/web/src/components/CommandPalette.tsx # papercut shortcut moved to shortcuts/commandPaletteCommands; palette actions retained
-apps/web/src/components/chat/ComposerPrimaryActions.tsx # upstream removed connecting prop; visible send reason and disconnected state retained
-apps/web/src/components/chat/ModelListRow.tsx # pricing and truncated-name reveal retained in upstream single-row layout
-apps/web/src/components/chat/providerIconUtils.ts # pricing type retained with upstream import consolidation
-packages/client-runtime/src/state/threadCommands.test.ts # duplicate RunId import removed; dispatch-expiry tests retained
-packages/contracts/src/settings.ts # model cost schema and defaults retained with upstream adjacent settings
-apps/web/src/components/chat/ComposerPrimaryActions.browser.test.tsx # upstream removed isConnecting; behavior assertions retained
-packages/provider-opencode/src/server/OpenCodeServerOwner.test.ts # upstream removed CLI fallback methods; owned-server restart guard retained
+docs/fork/delta-allow.txt # previous baseline's exemptions replaced; current-baseline losses are listed below
+apps/mobile/src/App.tsx # draft crash-safety effect retained; imports consolidated with upstream's nav-bar effect
+apps/mobile/src/features/connection/CloudEnvironmentRows.tsx # failure kind and label retained; passed as options beside upstream's awaitingApproval
+apps/mobile/src/features/connection/ConnectionEnvironmentRow.tsx # reconnect progress retained with upstream i18n strings; unused reanimated import dropped
+apps/mobile/src/features/connection/environmentStatusText.ts # upstream i18n version plus the fork's optional label options
+apps/mobile/src/features/home/workspace-connection-status.ts # fork guidance applied on top of upstream's runtimeConnectionErrorText
+apps/mobile/src/features/threads/ThreadComposer.tsx # cwd-scoped provider models replaced by upstream's native serverConfigForCwd
+apps/mobile/src/features/threads/ThreadDetailScreen.tsx # sync-stall retry retained; syncing and reconnect labels moved to upstream's header subtitle
+apps/mobile/src/features/threads/ThreadSettingsRows.shared.tsx # pricing lines and unclamped names retained in upstream's row layout
+apps/mobile/src/features/threads/ThreadSettingsSheet.tsx # fork starred header, toolbar filters and favorites filter replaced by upstream's native favorites, AppBar and search; dismissal commit and pricing control retained
+apps/mobile/src/features/threads/floating-working-status.test.ts # reconnecting pill moved to upstream's header; failure guidance assertions retained for the error state
+apps/mobile/src/features/threads/thread-settings-sheet-state.ts # collectStarredModels superseded by upstream's favoriteCatalogModels
+apps/mobile/src/features/threads/thread-settings-sheet-state.test.ts # collectStarredModels test removed with the helper; dismissal tests retained
+apps/mobile/src/state/workspaceModel.ts # failure kind and label retained; duplicate failedEnvironment declaration removed
+apps/web/src/components/ChatView.logic.test.ts # dispatch-expiry tests retained; three imports unused after upstream's test cleanup removed
+apps/web/src/components/chat/ComposerPrimaryActions.browser.test.tsx # implementation-actions test dropped with upstream's removal of that menu; send-reason tests retained
+apps/web/src/components/chat/ModelListRow.tsx # pricing and truncated-name reveal retained with upstream's shared tooltip
+apps/web/src/components/chat/useSystemComposerBanners.tsx # upstream reconnect banner (approval state, Retry now) replaces the fork's disabled Reconnecting button; guidance fallback and immediate banner retained
+apps/web/src/components/threadActionMenu.logic.test.ts # tests upstream deleted are not restored; one reload-thread test retained
+docs/user/composer.md # model price guidance condensed into upstream's new layout
+docs/user/keybindings.md # papercut and thread.reload sections retained in upstream's layout
+packages/client-runtime/src/connection/presentation.test.ts # fork tests retained; calls pass the resolver argument first
+packages/client-runtime/src/providerSkills.ts # agent roster applied on top of upstream's project models
+packages/provider-opencode/src/server/OpenCodeRuntime.ts # agent loading wraps upstream's module-level loader
+packages/provider-opencode/src/server/driver.ts # opencode-scoped-agents wiring dropped: upstream's per-cwd catalog (#24585) applies the directory's agents natively
+packages/provider-opencode/src/server/driver.test.ts # OpenCode 1.x workspace tests that upstream deleted in #22557 are not restored
+packages/provider-opencode/src/server/status.ts # agent options helper retained with upstream's variant values
