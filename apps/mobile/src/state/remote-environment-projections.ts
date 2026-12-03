@@ -101,8 +101,10 @@ export function createRemoteEnvironmentProjectionAtoms(input: {
         previous !== null &&
         connection.phase === previousConnection?.phase &&
         connection.error === previousConnection?.error &&
+        connection.i18nError === previousConnection?.i18nError &&
         connection.traceId === previousConnection?.traceId &&
         connection.failureKind === previousConnection?.failureKind &&
+        connection.awaitingApproval === previousConnection?.awaitingApproval &&
         serverConfig === previousServerConfig
       ) {
         return previous;
@@ -113,8 +115,12 @@ export function createRemoteEnvironmentProjectionAtoms(input: {
       previous = {
         connectionState: connection.phase,
         connectionError: connection.error,
+        ...(connection.i18nError !== undefined
+          ? { i18nConnectionError: connection.i18nError }
+          : {}),
         connectionErrorTraceId: connection.traceId,
         connectionFailureKind: connection.failureKind ?? null,
+        ...(connection.awaitingApproval ? { connectionAwaitingApproval: true as const } : {}),
         serverConfig,
       };
       return previous;

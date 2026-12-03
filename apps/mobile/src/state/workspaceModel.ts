@@ -1,4 +1,9 @@
-import { type EnvironmentShellSummary } from "@t3tools/client-runtime/state/shell";
+import {
+  EMPTY_SHELL_STATE,
+  type EnvironmentShellState,
+  type EnvironmentShellSummary,
+} from "@t3tools/client-runtime/state/shell";
+import type { MarkedText } from "@t3tools/client-runtime/errors";
 import type { EnvironmentId, ServerConfig } from "@t3tools/contracts";
 
 import {
@@ -21,6 +26,7 @@ export interface WorkspaceConnectionState {
   readonly connectionError: string | null;
   readonly connectionFailureKind: ConnectionFailureKind | null;
   readonly connectionFailureLabel: string | null;
+  readonly i18nConnectionError?: MarkedText;
   readonly networkStatus: NetworkStatus;
 }
 
@@ -89,6 +95,9 @@ export function projectWorkspaceConnectionState(input: {
     connectionError: failedEnvironment?.connectionError ?? null,
     connectionFailureKind: failedEnvironment?.connectionFailureKind ?? null,
     connectionFailureLabel: failedEnvironment?.environmentLabel ?? null,
+    ...(failedEnvironment?.i18nConnectionError !== undefined
+      ? { i18nConnectionError: failedEnvironment.i18nConnectionError }
+      : {}),
     networkStatus: input.networkStatus,
   };
 }
@@ -107,6 +116,19 @@ export function projectWorkspaceState(input: {
     hasSyncingConnectedEnvironment: input.hasSyncingConnectedEnvironment,
     shellSnapshotError: input.shellSummary.firstError,
   };
+}
+
+// The atom starts at EMPTY_SHELL_STATE itself; any state after the cache read is a new object.
+export function isEnvironmentShellPending(state: EnvironmentShellState): boolean {
+  return state === EMPTY_SHELL_STATE || state.status === "synchronizing";
+}
+
+// Reconnecting environments keep their last failure, so an error alone does not end the wait.
+export function isWorkspaceCatalogPending(state: WorkspaceState): boolean {
+  return (
+    state.networkStatus !== "offline" &&
+    (state.hasConnectingEnvironment || state.hasSyncingConnectedEnvironment)
+  );
 }
 
 export type ServerConfigByEnvironmentId = ReadonlyMap<EnvironmentId, ServerConfig>;

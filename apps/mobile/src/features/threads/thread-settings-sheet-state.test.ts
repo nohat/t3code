@@ -13,12 +13,10 @@ import {
 } from "../../state/use-model-option-memory";
 import {
   canCommitPendingModel,
-  collectStarredModels,
-  favoritesFirst,
-  modelFavoriteKey,
-  modelMatchesCatalogQuery,
+  favoriteCatalogModels,
   pendingModelAfterPress,
   resolveDismissAction,
+  visibleCatalogModels,
 } from "./thread-settings-sheet-state";
 
 function modelOption(
@@ -188,30 +186,67 @@ describe("thread settings sheet state", () => {
     ).toEqual({ kind: "unavailable", option: pending });
   });
 
-  it("collects starred models across providers in instance then catalog order", () => {
-    const codexFirst = modelOption("codex-first");
-    const codexSecond = modelOption("codex-second");
-    const claudeProvider = ProviderInstanceId.make("claudeAgent");
-    const claudeModel = {
-      ...modelOption("claude-first"),
-      key: modelFavoriteKey(claudeProvider, "claude-first"),
-      providerKey: "claudeAgent",
-      providerLabel: "Claude",
-      selection: { ...modelOption("claude-first").selection, instanceId: claudeProvider },
+  it("finds legacy models by search without enabling Show legacy models", () => {
+    const current = modelOption("gpt-next");
+    const legacy = { ...modelOption("claude-opus-4-8"), label: "Claude Opus 4.8", isLegacy: true };
+    const visible = (query: string) =>
+      visibleCatalogModels({
+        models: [current, legacy],
+        providerLabel: "Codex",
+        query,
+        favoriteKeys: new Set(),
+        favoritesOnly: false,
+        showLegacy: false,
+        isDisplayed: () => false,
+      }).map((model) => model.label);
+
+    expect(visible("")).toEqual(["gpt-next"]);
+    expect(visible("   ")).toEqual(["gpt-next"]);
+    expect(visible("Claude Opus 4.8")).toEqual(["Claude Opus 4.8"]);
+  });
+
+  it("collects favorites across providers in catalog order", () => {
+    const codexFav = modelOption("gpt-6.2-sol");
+    const codexOther = modelOption("gpt-6-luna");
+    const unavailableFav: ModelOption = {
+      ...modelOption("grok-build"),
+      key: "fx:grok-build",
+      subtitle: "Grok subscription",
+      providerKey: "fx",
+      providerLabel: "fx",
+      providerDriver: "fx",
+      selection: { instanceId: ProviderInstanceId.make("fx"), model: "grok-build" },
     };
-    const groups: ReadonlyArray<ProviderGroup> = [
-      { providerKey: "codex", providerLabel: "Codex", models: [codexFirst, codexSecond] },
+    const claudeFav: ModelOption = {
+      ...modelOption("claude-opus-5-5"),
+      key: "claude:claude-opus-5-5",
+      label: "Claude Opus 5.5",
+      providerKey: "claude",
+      providerLabel: "Claude",
+      providerDriver: "claudeAgent",
+      isLegacy: true,
+      selection: {
+        instanceId: ProviderInstanceId.make("claude"),
+        model: "claude-opus-5-5",
+        options: [],
+      },
+    };
+    const providerGroups = [
+      { providerKey: "codex", providerLabel: "Codex", models: [codexOther, codexFav] },
+      { providerKey: "claude", providerLabel: "Claude", models: [claudeFav] },
       {
-        providerKey: "claudeAgent",
-        providerLabel: "Claude",
-        models: [claudeModel, modelOption("claude-unstarred")],
+        providerKey: "fx",
+        providerLabel: "fx",
+        models: [unavailableFav],
+        subProviders: [{ name: "Grok subscription", unavailableReason: "Signed out." }],
       },
     ];
+    const favoriteKeys = new Set([codexFav.key, claudeFav.key, unavailableFav.key]);
 
-    expect(
-      collectStarredModels(groups, new Set([codexSecond.key, claudeModel.key, codexFirst.key])).map(
-        (model) => model.key,
-      ),
-    ).toEqual([codexFirst.key, codexSecond.key, claudeModel.key]);
+    expect(favoriteCatalogModels(providerGroups, favoriteKeys).map((model) => model.key)).toEqual([
+      codexFav.key,
+      claudeFav.key,
+    ]);
+    expect(favoriteCatalogModels(providerGroups, new Set())).toEqual([]);
   });
 });

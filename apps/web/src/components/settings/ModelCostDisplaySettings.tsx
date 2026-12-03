@@ -2,7 +2,7 @@ import { DEFAULT_MODEL_COST_DISPLAY, type ModelCostDisplay } from "@t3tools/cont
 import { PricingBadge } from "../chat/PricingBadge";
 import type { ModelPricing } from "../chat/providerIconUtils";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
@@ -23,7 +23,7 @@ const PREVIEW_PRICING: ModelPricing = {
 export function ModelCostDisplaySettings() {
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
-  const setting = searchableSetting("model-cost-display");
+  const setting = useSearchableSetting()("model-cost-display");
 
   return (
     <SettingsRow
@@ -32,7 +32,7 @@ export function ModelCostDisplaySettings() {
       resetAction={
         settings.modelCostDisplay !== DEFAULT_MODEL_COST_DISPLAY ? (
           <SettingResetButton
-            label="model cost display"
+            ariaLabel="Reset model cost display to default"
             onClick={() => updateSettings({ modelCostDisplay: DEFAULT_MODEL_COST_DISPLAY })}
           />
         ) : null

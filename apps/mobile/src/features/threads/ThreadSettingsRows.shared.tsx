@@ -1,7 +1,9 @@
 import type { ModelCostDisplay } from "@t3tools/contracts/settings";
+import { useGT } from "gt-react-native";
 import { modelPricingLines } from "../../lib/modelPricing";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import { ProviderIcon, ProviderInstanceIcon } from "../../components/ProviderIcon";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { cn } from "../../lib/cn";
@@ -17,6 +19,7 @@ export type ModelRowProps = {
   readonly onToggleFavorite: () => void;
   readonly onToggleHidden?: () => void;
   readonly hiddenUpdatePending?: boolean;
+  readonly showProvider?: boolean;
   readonly isFirst: boolean;
   readonly isLast: boolean;
 };
@@ -40,21 +43,32 @@ export function ModelRowContent(
   props: ModelRowProps &
     RowSelectionProps & {
       readonly selectedClassName?: string;
+      readonly surfaceClassName?: string;
     },
 ) {
+  const gt = useGT();
   const pricingLines = modelPricingLines(props.option.pricing, props.pricingDisplay);
+  const badge = props.option.providerBadge;
+  const providerNameLabel = props.showProvider && badge?.showBadge ? badge.displayName : null;
+  const subtitle = [providerNameLabel, props.option.subtitle].filter(Boolean).join(" · ");
+  const surfaceClassName = props.surfaceClassName ?? "border-grouped-card";
   return (
     <View
       style={props.minimumHeight === undefined ? undefined : { minHeight: props.minimumHeight }}
       className={cn(
-        "mx-4 min-h-11 flex-row items-center gap-2 bg-grouped-card px-4",
+        "mx-4 min-h-[44px] flex-row items-center gap-2 bg-grouped-card px-4 android:min-h-[48px]",
         props.selectedClassName,
         props.isFirst && "rounded-t-2xl",
         props.isLast ? "rounded-b-2xl" : "border-b border-border-subtle",
       )}
     >
       <Pressable
-        accessibilityLabel={[props.option.label, props.option.subtitle, ...pricingLines]
+        accessibilityLabel={[
+          props.option.label,
+          props.showProvider ? props.option.providerLabel : null,
+          props.option.subtitle,
+          ...pricingLines,
+        ]
           .filter(Boolean)
           .join(", ")}
         accessibilityRole="radio"
@@ -62,38 +76,70 @@ export function ModelRowContent(
           checked: props.selected,
           disabled: props.option.isUnavailable === true || props.option.isHidden === true,
         }}
-        className="min-h-11 min-w-0 flex-1 flex-row items-center gap-2 active:opacity-70"
+        className="min-h-[44px] min-w-0 flex-1 flex-row items-center gap-2.5 active:opacity-70 android:min-h-[48px]"
         disabled={props.option.isUnavailable || props.option.isHidden}
         onPress={props.onPress}
       >
         {props.leadingSelection}
-        <View className="min-w-0 flex-1 gap-1 py-3">
-          <Text className="text-base font-t3-medium text-foreground">{props.option.label}</Text>
-          {props.option.isDefault ||
-          props.option.isLegacy ||
-          props.option.isHidden ||
-          props.option.isUnavailable ? (
-            <View className="flex-row flex-wrap items-center gap-2">
-              {props.option.isDefault ? (
-                <View className="rounded-md bg-subtle-strong px-1.5 py-0.5">
-                  <Text className="text-3xs font-t3-bold text-foreground-muted">Default</Text>
-                </View>
-              ) : null}
-              {props.option.isLegacy ? (
-                <View className="rounded-md bg-subtle px-1.5 py-0.5">
-                  <Text className="text-3xs font-t3-bold text-foreground-muted">Legacy</Text>
-                </View>
-              ) : null}
-              {props.option.isHidden ? (
-                <Text className="text-xs text-foreground-muted">Hidden</Text>
-              ) : null}
-              {props.option.isUnavailable ? (
-                <Text className="text-xs text-foreground">Unavailable</Text>
-              ) : null}
-            </View>
-          ) : null}
-          {props.option.subtitle ? (
-            <Text className="text-xs text-foreground-muted">{props.option.subtitle}</Text>
+        {props.showProvider ? (
+          <View className="shrink-0">
+            {badge?.showBadge ? (
+              <ProviderInstanceIcon
+                iconUrl={props.option.providerIconUrl}
+                provider={props.option.providerDriver}
+                displayName={badge.displayName}
+                accentColor={badge.accentColor}
+                showBadge
+                surfaceClassName={surfaceClassName}
+                size={16}
+              />
+            ) : (
+              <ProviderIcon
+                iconUrl={props.option.providerIconUrl}
+                provider={props.option.providerDriver}
+                size={16}
+              />
+            )}
+          </View>
+        ) : null}
+        <View className="min-w-0 flex-1">
+          <View className="flex-row items-center gap-2">
+            <Text
+              className="min-w-0 shrink text-base font-t3-medium text-foreground"
+            >
+              {props.option.label}
+            </Text>
+            {props.option.isDefault ? (
+              <View className="rounded-md bg-subtle-strong px-1.5 py-0.5">
+                <Text className="text-3xs font-t3-bold text-foreground-muted">
+                  {gt({ context: "badge on the default model" })`Default`}
+                </Text>
+              </View>
+            ) : null}
+            {props.option.isLegacy ? (
+              <View className="rounded-md bg-subtle px-1.5 py-0.5">
+                <Text className="text-3xs font-t3-bold text-foreground-muted">
+                  {gt({ context: "badge on an older model" })`Legacy`}
+                </Text>
+              </View>
+            ) : null}
+            {props.option.isHidden ? (
+              <Text className="text-xs text-foreground-muted">
+                {gt({ context: "model is hidden from the picker" })`Hidden`}
+              </Text>
+            ) : null}
+            {props.option.isUnavailable ? (
+              <Text className="text-xs text-foreground">
+                {gt({ context: "model cannot be used" })`Unavailable`}
+              </Text>
+            ) : null}
+          </View>
+          {subtitle ? (
+            <Text
+              className="text-xs text-foreground-muted"
+            >
+              {subtitle}
+            </Text>
           ) : null}
           {pricingLines.map((line) => (
             <Text key={line} className="text-xs text-foreground-muted">
@@ -105,10 +151,14 @@ export function ModelRowContent(
       </Pressable>
       {props.onToggleHidden ? (
         <Pressable
-          accessibilityLabel={`${props.option.isHidden ? "Show" : "Hide"} model: ${props.option.providerLabel}, ${props.option.label}`}
+          accessibilityLabel={
+            props.option.isHidden
+              ? gt`Show model: ${{ provider: props.option.providerLabel }}, ${{ model: props.option.label }}`
+              : gt`Hide model: ${{ provider: props.option.providerLabel }}, ${{ model: props.option.label }}`
+          }
           accessibilityRole="button"
           accessibilityState={{ disabled: props.hiddenUpdatePending === true }}
-          className="min-h-11 min-w-11 items-center justify-center"
+          className="min-h-[44px] min-w-[44px] items-center justify-center android:min-h-[48px] android:min-w-[48px]"
           disabled={props.hiddenUpdatePending}
           onPress={props.onToggleHidden}
         >
@@ -121,12 +171,14 @@ export function ModelRowContent(
         </Pressable>
       ) : null}
       <Pressable
-        accessibilityLabel={`${props.isFavorite ? "Remove from" : "Add to"} favorites: ${
-          props.option.providerLabel
-        }, ${props.option.label}`}
+        accessibilityLabel={
+          props.isFavorite
+            ? gt`Remove from favorites: ${{ provider: props.option.providerLabel }}, ${{ model: props.option.label }}`
+            : gt`Add to favorites: ${{ provider: props.option.providerLabel }}, ${{ model: props.option.label }}`
+        }
         accessibilityRole="button"
         accessibilityState={{ disabled: !props.favoritesLoaded, selected: props.isFavorite }}
-        className="min-h-11 min-w-11 items-center justify-center"
+        className="min-h-[44px] min-w-[44px] items-center justify-center android:min-h-[48px] android:min-w-[48px]"
         disabled={!props.favoritesLoaded}
         onPress={props.onToggleFavorite}
       >

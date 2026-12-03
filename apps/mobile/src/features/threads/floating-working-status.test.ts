@@ -24,24 +24,16 @@ describe("connectionFloatingStatus", () => {
     expect(status("connected")).toBeNull();
   });
 
-  it("names the environment it is retrying, and says so only after a failure", () => {
-    expect(status("connecting")).toMatchObject({
-      tone: "reconnecting",
-      label: "Reconnecting to Mac mini...",
-    });
-    expect(status("reconnecting", { connectionError: "ECONNREFUSED" })).toMatchObject({
-      tone: "reconnecting",
-      label: "Failed to connect. Retrying Mac mini...",
-    });
+  it("leaves retrying to the thread header subtitle", () => {
+    expect(status("connecting")).toBeNull();
+    expect(status("reconnecting", { connectionError: "ECONNREFUSED" })).toBeNull();
   });
 
   it("reports why the environment is unreachable", () => {
     expect(status("offline")).toMatchObject({
-      tone: "unavailable",
       label: "You are offline",
     });
     expect(status("available")).toMatchObject({
-      tone: "unavailable",
       label: "Mac mini is not connected",
     });
     expect(status("error", { connectionError: "handshake timed out" })).toMatchObject({
@@ -57,16 +49,14 @@ describe("connectionFloatingStatus", () => {
         connectionFailureKind: "unreachable",
       }),
     ).toMatchObject({
-      tone: "unavailable",
       label: "Can't reach Mac mini. Check your network or VPN, then reconnect.",
     });
     expect(
-      status("reconnecting", {
+      status("error", {
         connectionError: "401 Unauthorized",
         connectionFailureKind: "authentication",
       }),
     ).toMatchObject({
-      tone: "reconnecting",
       label: "Can't sign in to Mac mini. Reconnect and sign in again.",
     });
     expect(status("unsupported", { connectionFailureKind: "unsupported" })).toMatchObject({
@@ -98,7 +88,7 @@ describe("syncStalledFloatingStatus", () => {
   it("is a tappable pill that runs the retry", () => {
     const onRetry = vi.fn();
     const pill = syncStalledFloatingStatus({ onRetry });
-    expect(pill).toMatchObject({ kind: "connection", tone: "unavailable" });
+    expect(pill).toMatchObject({ kind: "connection" });
     if (pill.kind === "connection") pill.onPress();
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
