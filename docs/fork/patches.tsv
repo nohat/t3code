@@ -1,6 +1,6 @@
 name	branch	guard
 opencode-scoped-agents	fix/opencode-scoped-agents	(cd packages/provider-opencode && vp test run src/server/status.test.ts src/server/OpenCodeRuntime.inventory.test.ts) && (cd packages/client-runtime && vp test run src/providerSkills.test.ts)
-model-cost-display	031c71c95e	(cd apps/server && vp test run src/provider/modelPricing.test.ts src/usage/UsageService.test.ts src/mcp/OrchestratorModelHints.test.ts) && (cd apps/web && vp test run --project unit src/components/chat/PricingBadge.test.tsx)
+model-cost-display	031c71c95e	(cd apps/server && vp test run src/provider/modelPricing.test.ts src/usage/UsageService.test.ts src/mcp/OrchestratorModelHints.test.ts) && (cd apps/web && vp test run --project unit src/components/chat/PricingBadge.test.tsx) && (cd packages/shared && vp test run src/modelCostBlend.test.ts)
 mobile-model-pricing	feat/mobile-model-pricing	cd apps/mobile && vp test run src/lib/modelPricing.test.ts src/lib/modelOptions.test.ts
 send-blocked-reason	fix/send-blocked-reason	cd apps/web && vp test run --project unit src/components/chat/sendBlockedReason.test.ts
 send-never-settles	fix/send-never-settles	(cd packages/client-runtime && vp test run src/state/threadCommands.test.ts) && (cd apps/web && vp test run --project unit src/components/ChatView.logic.test.ts)

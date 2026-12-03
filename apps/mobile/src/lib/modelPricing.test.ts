@@ -17,14 +17,14 @@ describe("mobile model rates", () => {
       "Cache read $1.00 / 1M tokens",
     ]);
   });
-  it("blends 90% cache reads, keeps output separate, and excludes cache writes", () => {
+  it("blends measured cache reads with fresh tokens at the cache-write rate, keeping output separate", () => {
     expect(modelPricingLines(pricing, "blended")).toEqual([
-      "Blended input $1.90 · Output $50.00 / 1M tokens",
+      "Blended input $1.31 · Output $50.00 / 1M tokens",
     ]);
     expect(modelPricingLines(pricing, "both")).toEqual([
       "Input $10.00 · Output $50.00 / 1M tokens",
       "Cache read $1.00 / 1M tokens",
-      "Blended input $1.90 / 1M tokens",
+      "Blended input $1.31 / 1M tokens",
     ]);
   });
   it("distinguishes unknown, zero, and sub-cent rates", () => {

@@ -1,5 +1,6 @@
 import type { ServerProviderModelPricing } from "@t3tools/contracts";
 import { DEFAULT_MODEL_COST_DISPLAY, type ModelCostDisplay } from "@t3tools/contracts/settings";
+import { blendedInputCostPerMillionTokens } from "@t3tools/shared/modelCostBlend";
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -26,7 +27,7 @@ export function modelPricingLines(
     lines.push(`Cache read ${rate(cached)} / 1M tokens`);
   }
   if (display !== "input-output") {
-    const blended = input * 0.1 + cached * 0.9;
+    const blended = blendedInputCostPerMillionTokens(pricing);
     lines.push(
       `Blended input ${rate(blended)}${display === "blended" ? ` · Output ${rate(output)}` : ""} / 1M tokens`,
     );

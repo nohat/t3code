@@ -69,8 +69,8 @@ describe("PricingBadge", () => {
     expect(markup).toContain("cache -90%");
     expect(markup).toContain("Cache write:");
     expect(markup).toContain("25% premium vs input");
-    expect(markup).toContain("Blended input (90% cached):");
-    expect(markup).toContain("$0.57 / 1M");
+    expect(markup).toContain("Blended input (97% cached):");
+    expect(markup).toContain("$0.39 / 1M");
     expect(markup).not.toContain("$0.30");
     expect(markup).not.toContain("$3.75");
   });
@@ -80,7 +80,7 @@ describe("PricingBadge", () => {
       <PricingBadge pricing={pricing()} display="blended" />,
     );
     expect(blendedMarkup).toContain("Blend");
-    expect(blendedMarkup).toContain("$0.57");
+    expect(blendedMarkup).toContain("$0.39");
     expect(blendedMarkup).toContain("/$15");
     expect(blendedMarkup).not.toContain("~");
     expect(blendedMarkup).not.toContain("$3/$15</span>");
@@ -90,7 +90,7 @@ describe("PricingBadge", () => {
     const bothListMarkup = bothMarkup.split('<div class="space-y-1">')[0] ?? bothMarkup;
     expect(bothListMarkup).toContain("-90%");
     expect(bothListMarkup).toContain("Blend");
-    expect(bothListMarkup).toContain("$0.57");
+    expect(bothListMarkup).toContain("$0.39");
     expect(bothListMarkup).not.toContain("~");
     expect(bothListMarkup).not.toContain(" in</span>");
   });
@@ -107,7 +107,7 @@ describe("PricingBadge", () => {
       <PricingBadge pricing={pricing()} display="both" part="blended" />,
     ).split('<div class="space-y-1">')[0];
     expect(blendedMarkup).toContain("Blend");
-    expect(blendedMarkup).toContain("$0.57");
+    expect(blendedMarkup).toContain("$0.39");
     expect(blendedMarkup).not.toContain("$3/$15");
   });
 

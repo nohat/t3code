@@ -66,7 +66,7 @@ Mobile keeps local copies of draft attachments so you can preview them and queue
 ## Custom models and defaults
 
 - **Remembered defaults**: T3 Code remembers your last provider, model, and options for new threads. A project's configured model overrides this. Leaving reasoning level or service tier unset uses the provider's default.
-- **Model prices**: On mobile, the model picker shows known API-equivalent rates in USD per million tokens. Choose input/output rates, blended rates, or both; the choice is saved on your device. Blended input assumes 90% cache reads and excludes cache-write premiums. These rates help compare models, not measure subscription charges; models without a known rate show “Price unavailable”.
+- **Model prices**: On mobile, the model picker shows known API-equivalent rates in USD per million tokens. Choose input/output rates, blended rates, or both; the choice is saved on your device. Blended input assumes 97% of input tokens are cache reads and prices the rest as cache writes, matching typical agent sessions. These rates help compare models, not measure subscription charges; models without a known rate show “Price unavailable”.
 - **Custom models**: Add unlisted models in **Settings → Providers → Models** (web and desktop; not supported for Antigravity, which uses its account catalog).
 - **Rename a built-in model across all clients**: Add an entry in the server's `userdata/settings.json`:
 

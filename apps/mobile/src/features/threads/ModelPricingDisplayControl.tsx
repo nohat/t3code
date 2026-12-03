@@ -41,7 +41,7 @@ export function ModelPricingDisplayControl(props: {
       </View>
       {props.value !== "input-output" ? (
         <Text className="text-xs text-foreground-muted">
-          Blended input assumes 90% cache reads; excludes cache-write premiums.
+          Blended input assumes 97% cache reads; the rest are priced as cache writes.
         </Text>
       ) : null}
     </View>

@@ -37,6 +37,9 @@ own provider or model.
 
 - Raw estimate: input tokens times the input rate plus output tokens times
   the output rate, with cache rates applied to cached tokens.
+- Typical agent turns here read about 97% of input tokens from cache and
+  write the rest; output is under 1% of input. Compare models mainly by the
+  cache-read rate, then the cache-write and output rates.
 - Rates are API-list equivalents, not the bill. Claude, Codex, and Cursor are
   often paid by subscription, so a choice may spend quota rather than money.
 - Total spend is not a quality signal. Prompt size, cache hits, output length,

@@ -203,6 +203,10 @@
       "types": "./src/String.ts",
       "import": "./src/String.ts"
     },
+    "./modelCostBlend": {
+      "types": "./src/modelCostBlend.ts",
+      "import": "./src/modelCostBlend.ts"
+    },
     "./projectScripts": {
       "types": "./src/projectScripts.ts",
       "import": "./src/projectScripts.ts"

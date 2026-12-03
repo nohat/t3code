@@ -1,8 +1,10 @@
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type { ModelCostDisplay } from "@t3tools/contracts/settings";
 import type { ModelPricing } from "./providerIconUtils";
-
-const ASSUMED_CACHED_INPUT_SHARE = 0.9;
+import {
+  CACHED_INPUT_SHARE_LABEL,
+  blendedInputCostPerMillionTokens,
+} from "@t3tools/shared/modelCostBlend";
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -125,9 +127,7 @@ export function PricingBadge({
 
   const input = pricing.inputCostPerMillionTokens;
   const output = pricing.outputCostPerMillionTokens;
-  const blendedInput =
-    input * (1 - ASSUMED_CACHED_INPUT_SHARE) +
-    pricing.cacheReadCostPerMillionTokens * ASSUMED_CACHED_INPUT_SHARE;
+  const blendedInput = blendedInputCostPerMillionTokens(pricing);
 
   const isFree = input === 0 && output === 0;
   const inputOutputLabel = isFree
@@ -193,7 +193,8 @@ export function PricingBadge({
             <code>{formatRelativeRate(pricing.cacheWriteCostPerMillionTokens, input)}</code>
           </div>
           <div>
-            Blended input (90% cached): <code>{formatTooltipValue(blendedInput)}</code>
+            Blended input ({CACHED_INPUT_SHARE_LABEL}):{" "}
+            <code>{formatTooltipValue(blendedInput)}</code>
           </div>
           <div className="text-muted-foreground">
             Fixed 90% cache-read assumption; excludes cache-write premiums.
